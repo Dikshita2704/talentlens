@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TalentLens: resume screening you can explain</title>
+  <meta name="description" content="Rank resumes against a job description with transparent, explainable scores.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/styles.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%2318222F'/><rect x='7' y='13' width='18' height='7' fill='%23F3E25A' transform='rotate(-4 16 16)'/></svg>">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="TalentLens home">
+      <span class="brand-mark" aria-hidden="true"></span>TalentLens
+    </a>
+    <nav class="nav" aria-label="Main">
+      <a href="/" aria-current="page">Screen resumes</a>
+      <a href="/how-it-works">How it works</a>
+    </nav>
+    <div class="topbar-right">
+      <label class="history">
+        <span class="sr-only">Open a past screening</span>
+        <select id="history"><option value="">Past screenings</option></select>
+      </label>
+      <a class="quiet-link" href="/docs" target="_blank" rel="noopener">API docs</a>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- Left: the job and the inputs, in the order they are used -->
+    <section class="panel job" aria-labelledby="job-heading">
+      <h1 id="job-heading" class="sr-only">Screen resumes for a role</h1>
+
+      <div class="step">
+        <div class="step-head">
+          <span class="step-no" aria-hidden="true">1</span>
+          <h2>Job description</h2>
+          <select id="sample-job" class="inline-select" aria-label="Load a sample job description">
+            <option value="">Load a sample…</option>
+          </select>
+        </div>
+        <label class="field">
+          <span>Role title</span>
+          <input id="title" type="text" maxlength="120" placeholder="e.g. Backend Engineer (Python)">
+        </label>
+        <label class="field">
+          <span>Description</span>
+          <textarea id="description" rows="9" placeholder="Paste the full job description, including requirements and nice-to-haves."></textarea>
+        </label>
+        <div class="row-between">
+          <small id="jd-count" class="muted">0 characters</small>
+          <button id="analyze-btn" class="btn btn-secondary" type="button">Read requirements</button>
+        </div>
+      </div>
+
+      <div class="step" id="req-step" hidden>
+        <div class="step-head">
+          <span class="step-no" aria-hidden="true">2</span>
+          <h2>Requirements</h2>
+        </div>
+        <p class="hint">Click a skill to move it between lists. Use “or” for alternatives, like <em>Django or Flask</em>.</p>
+        <div id="jd-warnings" class="notes" role="status"></div>
+
+        <div class="chip-group">
+          <h3>Must have</h3>
+          <ul id="req-list" class="chips" aria-label="Required skills"></ul>
+          <input class="chip-input" data-target="required" type="text" placeholder="Add a required skill and press Enter" aria-label="Add a required skill">
+        </div>
+        <div class="chip-group">
+          <h3>Nice to have</h3>
+          <ul id="nice-list" class="chips" aria-label="Nice-to-have skills"></ul>
+          <input class="chip-input" data-target="nice" type="text" placeholder="Add a nice-to-have and press Enter" aria-label="Add a nice-to-have skill">
+        </div>
+        <label class="field field-inline">
+          <span>Minimum experience</span>
+          <input id="min-years" type="number" min="0" max="40" step="0.5" placeholder="None"> <span class="muted">years</span>
+        </label>
+      </div>
+
+      <div class="step" id="upload-step" hidden>
+        <div class="step-head">
+          <span class="step-no" aria-hidden="true">3</span>
+          <h2>Resumes</h2>
+        </div>
+        <label id="dropzone" class="dropzone" tabindex="0">
+          <input id="files" type="file" multiple accept=".pdf,.docx,.txt" hidden>
+          <strong>Drop PDF, DOCX or TXT files</strong>
+          <span class="muted">or click to choose. Up to 30 files, 5 MB each.</span>
+        </label>
+        <ul id="file-list" class="file-list"></ul>
+        <p class="hint hint-tight">Only the files you add here are screened. Need test files? <a href="/api/samples/resumes.zip" download>Download sample resumes</a>, unzip, and drop them in.</p>
+        <label class="check">
+          <input id="blind" type="checkbox"> Blind screening: hide names, emails, phones and links
+        </label>
+        <button id="rank-btn" class="btn btn-primary btn-wide" type="button" disabled>Add resumes to rank</button>
+      </div>
+    </section>
+
+    <!-- Right: the ranked ledger -->
+    <section class="panel ledger" aria-labelledby="ledger-heading" aria-busy="false">
+      <div id="empty" class="empty">
+        <h2>Who fits this role best?</h2>
+        <p>Paste a job description, add the resumes you received, and TalentLens ranks them. Every score shows which requirements a candidate meets, what they're missing, and the lines in their resume that prove it.</p>
+        <div class="empty-actions">
+          <button id="quick-demo" class="btn btn-primary" type="button">Start with a sample job</button>
+          <a class="btn btn-secondary" href="/how-it-works">See how scoring works</a>
+        </div>
+        <ol class="flow">
+          <li><strong>Describe the role.</strong> Paste the job description. Requirements are read out for you to edit.</li>
+          <li><strong>Add resumes.</strong> PDF, Word or text files, up to 30 at once. Nothing is screened until you add it.</li>
+          <li><strong>Review the ranking.</strong> Shortlist, reject, re-weight and export to CSV.</li>
+        </ol>
+        <dl class="how">
+          <div><dt>Must-have skills</dt><dd>Share of required skills found, including alternatives and implied skills.</dd></div>
+          <div><dt>Text similarity</dt><dd>How closely the resume's language matches the job description.</dd></div>
+          <div><dt>Experience</dt><dd>Years from the resume's dates, compared with the minimum asked.</dd></div>
+          <div><dt>Nice-to-haves</dt><dd>Bonus skills that separate close candidates.</dd></div>
+        </dl>
+      </div>
+
+      <div id="loading" class="loading" hidden role="status">
+        <div class="loading-lines" aria-hidden="true"><span></span><span></span><span></span></div>
+        <p id="loading-msg">Reading resumes…</p>
+      </div>
+
+      <div id="results" hidden>
+        <div class="ledger-head">
+          <div>
+            <h2 id="ledger-heading">Ranking</h2>
+            <p id="ledger-sub" class="muted"></p>
+          </div>
+          <div class="ledger-actions">
+            <a id="export" class="btn btn-secondary" href="#" download>Export CSV</a>
+            <button id="delete" class="btn btn-ghost" type="button">Delete</button>
+          </div>
+        </div>
+
+        <dl id="stats" class="stats"></dl>
+        <div id="file-errors" class="file-errors" role="status"></div>
+
+        <details class="weights" id="weights">
+          <summary>Adjust what matters <span class="muted">(re-ranks instantly)</span></summary>
+          <div class="weight-grid">
+            <label>Must-have skills <input type="range" min="0" max="100" data-w="required"><output></output></label>
+            <label>Relevant work &amp; projects <input type="range" min="0" max="100" data-w="relevance"><output></output></label>
+            <label>Text similarity <input type="range" min="0" max="100" data-w="semantic"><output></output></label>
+            <label>Experience <input type="range" min="0" max="100" data-w="experience"><output></output></label>
+            <label>ATS score <input type="range" min="0" max="100" data-w="ats"><output></output></label>
+            <label>Nice-to-haves <input type="range" min="0" max="100" data-w="nice"><output></output></label>
+          </div>
+          <button id="reset-weights" class="btn btn-ghost btn-small" type="button">Reset to defaults</button>
+        </details>
+
+        <div class="view-tabs" role="tablist" aria-label="Results view">
+          <button role="tab" class="view-tab is-active" data-view="list" aria-selected="true">Candidates</button>
+          <button role="tab" class="view-tab" data-view="analytics" aria-selected="false">Analytics</button>
+        </div>
+
+        <div class="legend" aria-label="Score colour key">
+          <span><i class="sw sw-required"></i>Must-have skills</span>
+          <span><i class="sw sw-relevance"></i>Relevant work &amp; projects</span>
+          <span><i class="sw sw-semantic"></i>Text similarity</span>
+          <span><i class="sw sw-experience"></i>Experience</span>
+          <span><i class="sw sw-ats"></i>ATS score</span>
+          <span><i class="sw sw-nice"></i>Nice-to-haves</span>
+        </div>
+
+        <div id="analytics" class="analytics" hidden>
+          <dl id="an-kpis" class="stats an-kpis"></dl>
+          <div class="an-grid">
+            <section class="an-card an-wide">
+              <h3>What each candidate's score is made of</h3>
+              <p class="muted small">Points each factor contributes to the fit score. Click a bar to open that candidate.</p>
+              <div id="an-composition-box" class="chart-box"><canvas id="an-composition" aria-label="Stacked bar chart of fit score composition per candidate"></canvas></div>
+            </section>
+            <section class="an-card">
+              <h3>Fit score against ATS score</h3>
+              <p class="muted small">Dashed lines mark a strong fit (75) and a good ATS score (65). Top right: right person, well-written resume. Bottom right: a strong fit whose resume undersells them, so look past the formatting.</p>
+              <div class="chart-box chart-scatter"><canvas id="an-scatter" aria-label="Scatter plot of fit score against ATS score"></canvas></div>
+            </section>
+            <section class="an-card">
+              <h3>Talent gaps</h3>
+              <p class="muted small">Required skills most candidates are missing.</p>
+              <div id="an-gaps-box" class="chart-box"><canvas id="an-gaps" aria-label="Bar chart of how many candidates miss each required skill"></canvas></div>
+              <p id="an-gaps-note" class="small"></p>
+            </section>
+            <section class="an-card an-wide">
+              <h3>Skill coverage</h3>
+              <p class="muted small hm-key"><span class="hm hm-applied" aria-hidden="true">✓</span> used in a role or project <span class="hm hm-listed" aria-hidden="true">~</span> listed only <span class="hm hm-missing" aria-hidden="true">–</span> missing</p>
+              <div id="an-heatmap" class="table-wrap"></div>
+            </section>
+            <section class="an-card an-wide">
+              <h3>All scores</h3>
+              <p class="muted small">Sort by any column. The same numbers as the charts above.</p>
+              <div class="table-wrap"><table id="an-table" class="an-table"></table></div>
+            </section>
+          </div>
+        </div>
+
+        <div id="list-view">
+
+        <div class="list-tools">
+        <div class="filters" role="tablist" aria-label="Filter candidates">
+          <button role="tab" class="filter is-active" data-filter="all" aria-selected="true">All</button>
+          <button role="tab" class="filter" data-filter="shortlisted" aria-selected="false">Shortlisted</button>
+          <button role="tab" class="filter" data-filter="pending" aria-selected="false">Not reviewed</button>
+          <button role="tab" class="filter" data-filter="rejected" aria-selected="false">Rejected</button>
+        </div>
+        <label class="search">
+          <span class="sr-only">Search candidates</span>
+          <input id="search" type="search" placeholder="Search name or skill">
+        </label>
+        </div>
+
+        <ol id="candidates" class="rows"></ol>
+        </div>
+        <p class="disclaimer">Scores support a recruiter's judgement; they do not replace it. Review every shortlist decision yourself.</p>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="profile" class="profile" aria-labelledby="profile-title">
+    <div id="profile-body"></div>
+  </dialog>
+
+  <div id="toast" class="toast" role="alert" aria-live="assertive" hidden></div>
+  <script src="/static/vendor/chart.umd.min.js" defer></script>
+  <script src="/static/insights.js" defer></script>
+  <script src="/static/app.js" defer></script>
+</body>
+</html>

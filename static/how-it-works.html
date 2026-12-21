@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How it works: TalentLens</title>
+  <meta name="description" content="How TalentLens reads resumes, which models and techniques it uses, and how every score is calculated.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/styles.css">
+  <link rel="stylesheet" href="/static/docs.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%2318222F'/><rect x='7' y='13' width='18' height='7' fill='%23F3E25A' transform='rotate(-4 16 16)'/></svg>">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="TalentLens home"><span class="brand-mark" aria-hidden="true"></span>TalentLens</a>
+    <nav class="nav" aria-label="Main">
+      <a href="/">Screen resumes</a>
+      <a href="/how-it-works" aria-current="page">How it works</a>
+    </nav>
+    <div class="topbar-right">
+      <a class="quiet-link" href="/docs" target="_blank" rel="noopener">API docs</a>
+    </div>
+  </header>
+
+  <div class="doc">
+    <aside class="toc" aria-label="On this page">
+      <p class="toc-title">On this page</p>
+      <ol>
+        <li><a href="#overview">What it does</a></li>
+        <li><a href="#pipeline">The pipeline</a></li>
+        <li><a href="#reading">Reading the whole resume</a></li>
+        <li><a href="#models">Models and techniques</a></li>
+        <li><a href="#ats">The ATS score</a></li>
+        <li><a href="#scoring">How a score is calculated</a></li>
+        <li><a href="#example">A worked example</a></li>
+        <li><a href="#safety">Edge cases and errors</a></li>
+        <li><a href="#fairness">Fairness, privacy and limits</a></li>
+        <li><a href="#stack">Tech stack</a></li>
+        <li><a href="#faq">Questions</a></li>
+      </ol>
+    </aside>
+
+    <article class="prose">
+      <section id="overview" class="lead-block">
+        <h1>How TalentLens ranks resumes</h1>
+        <p class="lead">TalentLens reads each resume the way a recruiter would: every role, every project, what the candidate actually did with each skill. Then it ranks the candidates against your job description. There is no black box: every score breaks down into six parts you can see, each candidate gets an ATS report, and every skill it credits comes with the line from the resume that proves it.</p>
+        <dl class="facts">
+          <div><dt>AI approach</dt><dd>Classic NLP: TF-IDF text similarity, a skill dictionary and rule-based parsing</dd></div>
+          <div><dt>Large language models</dt><dd>None. No ChatGPT, Claude or other paid AI service is called</dd></div>
+          <div><dt>Where it runs</dt><dd>Entirely on the app's own server. Resumes never leave it</dd></div>
+          <div><dt>Same input, same result</dt><dd>Yes. Scores are fully reproducible</dd></div>
+        </dl>
+      </section>
+
+      <section id="pipeline">
+        <h2>The pipeline</h2>
+        <p>Every screening runs the same five steps, in this order.</p>
+        <ol class="pipeline">
+          <li>
+            <h3>Read the files</h3>
+            <p>Text is pulled out of PDFs with <code>pypdf</code> and Word files with <code>python-docx</code>. Each file is checked first: right type, not empty, under 5 MB, not password-protected, not a scanned image.</p>
+          </li>
+          <li>
+            <h3>Read the job description</h3>
+            <p>Section headings like “Requirements” and “Nice to have” decide which skills are must-haves. “FastAPI, Django or Flask” becomes one either-or requirement. The minimum years are read from phrases like “3+ years”.</p>
+          </li>
+          <li>
+            <h3>Read the whole resume</h3>
+            <p>The resume is split into its sections, then into individual roles (title, company, dates) and projects. Skills are matched against a dictionary of 77 skills and 205 aliases (“Postgres” and “psql” both count as PostgreSQL), and each one is marked as <em>used in work</em> or <em>listed only</em>. Career progression, gaps, quantified results and action verbs are picked up too.</p>
+          </li>
+          <li>
+            <h3>Score</h3>
+            <p>Six measures, each from 0 to 100%, are combined with weights you control into one fit score out of 100. A separate ATS score shows how well the resume itself would get through an applicant tracking system.</p>
+          </li>
+          <li>
+            <h3>Explain</h3>
+            <p>Each candidate gets a full profile: a verdict, strengths and concerns, a fit radar against the rest of the pool, a skills-evidence table, a career timeline, their most relevant roles and projects, an ATS report with fixes, and suggested interview questions.</p>
+          </li>
+        </ol>
+      </section>
+
+      <section id="reading">
+        <h2>Reading the whole resume</h2>
+        <p>A keyword count treats “Python” in a skills list the same as “Built Python services handling 2M requests a day”. A recruiter doesn't, and neither does TalentLens.</p>
+        <h3>Sections, roles and projects</h3>
+        <p>Standard headings (Experience, Work History, Internships, Projects, Skills, Education, Certifications and so on) split the resume into sections. Inside Experience, every line with a date range becomes a role with a title, company, start and end. Inside Projects, each named project is kept with its description. Each role and project is then compared with the job description <em>on its own</em>, so a highly relevant side project isn't drowned out by an unrelated job.</p>
+        <h3>Evidence of each skill</h3>
+        <ul>
+          <li><strong>Used in work</strong>: the skill appears inside a role or project description. Full credit.</li>
+          <li><strong>Listed only</strong>: the skill is named (for example in a skills list) but never shown being used. 60% credit, and it becomes an interview question.</li>
+          <li><strong>Missing</strong>: not found anywhere. No credit.</li>
+        </ul>
+        <p>This follows the shift towards skills-based hiring, where demonstrated ability counts for more than a list of keywords.</p>
+        <h3>Career signals</h3>
+        <p>From the dated roles TalentLens derives seniority (Intern, Junior, Mid-level, Senior, Lead), whether seniority rose over time, average time per role, roles shorter than a year, and gaps of six months or more. Gaps and short stints are raised as things to <em>ask about</em>, never as automatic penalties.</p>
+        <h3>Writing quality</h3>
+        <p>Every bullet point is checked for a measurable result (a number, percentage or amount), for whether it starts with an action verb (“Built”, “Reduced”, “Led”), and for weak phrasing such as “responsible for”.</p>
+      </section>
+
+      <section id="models">
+        <h2>Models and techniques</h2>
+        <p>TalentLens uses well-understood techniques that can be explained line by line, rather than a large neural model.</p>
+
+        <h3>TF-IDF text similarity (scikit-learn)</h3>
+        <p>TF-IDF stands for <em>term frequency–inverse document frequency</em>. It turns each document into a list of numbers, one per word or two-word phrase. A phrase scores high when it appears often in one document but rarely across the others, so distinctive terms like “Redis caching” count for more than common ones like “team”.</p>
+        <p>The job description and all resumes in a batch are turned into these lists together. Then <strong>cosine similarity</strong> measures how closely each resume's list points in the same direction as the job description's. Settings used: English stop words removed, single words and two-word phrases, dampened word counts (<code>sublinear_tf</code>), and up to 20,000 features.</p>
+        <p>Raw similarity between a job ad and a resume is naturally low (strong matches sit around 0.15 to 0.22), so it is scaled: 0.02 or below becomes 0%, and 0.20 or above becomes 100%.</p>
+
+        <h3>Skill dictionary with smart matching</h3>
+        <p>A hand-built dictionary maps 205 ways of writing a skill onto 77 standard names. Matching respects word boundaries, so “Java” never matches inside “JavaScript” and “SQL” never matches inside “MySQL”. Two rules make it fairer:</p>
+        <ul>
+          <li><strong>Either-or requirements.</strong> If the job asks for “Django or Flask”, either one satisfies it.</li>
+          <li><strong>Implied skills.</strong> Someone who lists PostgreSQL clearly knows SQL; someone who uses PyTorch knows deep learning.</li>
+        </ul>
+        <p>Recruiters can add their own skills (like “Salesforce”); anything not in the dictionary is matched as typed.</p>
+
+        <h3>Experience parser</h3>
+        <p>Date ranges such as “Jul 2019 – Feb 2022” or “2021 – Present” are found with pattern matching. Overlapping jobs are merged so two part-time roles aren't double-counted, and lines that mention a university or degree are skipped so study years don't count as work. If the resume states “6 years of experience”, the larger of the two figures is used.</p>
+
+        <h3>Why not ChatGPT or embeddings?</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th scope="col"></th><th scope="col">TF-IDF + rules (used)</th><th scope="col">Sentence embeddings</th><th scope="col">LLM such as GPT</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Explains each point of the score</th><td class="yes">Yes, exactly</td><td>Partly</td><td>Only in its own words</td></tr>
+              <tr><th scope="row">Same result every run</th><td class="yes">Yes</td><td class="yes">Yes</td><td>No</td></tr>
+              <tr><th scope="row">Cost per screening</th><td class="yes">Free</td><td class="yes">Free</td><td>Paid per resume</td></tr>
+              <tr><th scope="row">Speed for 30 resumes</th><td class="yes">Under 1 second</td><td>A few seconds</td><td>Tens of seconds</td></tr>
+              <tr><th scope="row">Resumes leave the server</th><td class="yes">Never</td><td class="yes">Never</td><td>Yes, sent to the provider</td></tr>
+              <tr><th scope="row">Understands synonyms</th><td>Only via the dictionary</td><td class="yes">Yes</td><td class="yes">Yes</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>For a tool that affects people's job applications, being able to justify every number matters more than squeezing out a little extra accuracy. Sentence embeddings are the planned upgrade for synonym handling, and the design keeps that to a one-function change.</p>
+      </section>
+
+      <section id="ats">
+        <h2>The ATS score</h2>
+        <p>Applicant tracking systems first turn a resume into plain text, then match it against the job and rank it against other applicants. Commercial ATS checkers report on similar dimensions: keywords, section headings, contact details, structure, and impact language. TalentLens scores the same things out of 100, and every check comes with a specific fix.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th scope="col">Category</th><th scope="col">Points</th><th scope="col">What is checked</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Keyword match</th><td>35</td><td>Required skills present (25), nice-to-haves present (5), words from the job title present (5)</td></tr>
+              <tr><th scope="row">Keywords in context</th><td>15</td><td>Share of matched skills that appear inside a role or project rather than only in a list</td></tr>
+              <tr><th scope="row">Parseability and sections</th><td>20</td><td>Readable text, standard Experience, Education and Skills headings, email and phone present</td></tr>
+              <tr><th scope="row">Structure</th><td>10</td><td>Sensible length (about 250 to 1,100 words) and roles with clear dates</td></tr>
+              <tr><th scope="row">Impact and language</th><td>20</td><td>Bullets with measurable results (target 40%+), bullets starting with action verbs (target 70%+), no weak phrasing</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>80 and above is <strong>Excellent</strong>, 65 to 79 <strong>Good</strong>, 50 to 64 <strong>Needs work</strong>, below 50 <strong>Poor</strong>. The ATS score also feeds 10% of the fit score, but the two are shown separately on purpose: a strong candidate with a weak resume shows up in the bottom-right of the Analytics scatter plot, so you can look past the formatting.</p>
+      </section>
+
+      <section id="scoring">
+        <h2>How a score is calculated</h2>
+        <p>Each candidate gets six measures between 0 and 1. The fit score is their weighted average, times 100.</p>
+        <div class="formula" role="img" aria-label="Fit score equals 100 times the weighted sum of six measures">
+          Fit = 100 × ( 0.35 × <span class="k k-required">must-have</span> + 0.20 × <span class="k k-relevance">relevant work</span> + 0.15 × <span class="k k-semantic">similarity</span> + 0.10 × <span class="k k-experience">experience</span> + 0.10 × <span class="k k-ats">ATS</span> + 0.10 × <span class="k k-nice">nice-to-have</span> )
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th scope="col">Measure</th><th scope="col">Default weight</th><th scope="col">How it's worked out</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><i class="sw sw-required"></i> Must-have skills</th><td>35%</td><td>Each required skill scores 1 if used in work, 0.6 if only listed, 0 if missing; averaged</td></tr>
+              <tr><th scope="row"><i class="sw sw-relevance"></i> Relevant work &amp; projects</th><td>20%</td><td>Average similarity to the job of the candidate's two most relevant roles or projects</td></tr>
+              <tr><th scope="row"><i class="sw sw-semantic"></i> Text similarity</th><td>15%</td><td>Scaled TF-IDF cosine similarity of the whole resume with the job description</td></tr>
+              <tr><th scope="row"><i class="sw sw-experience"></i> Experience</th><td>10%</td><td>Years found ÷ minimum years, capped at 100%. No penalty for more experience</td></tr>
+              <tr><th scope="row"><i class="sw sw-ats"></i> ATS score</th><td>10%</td><td>The ATS score above, divided by 100</td></tr>
+              <tr><th scope="row"><i class="sw sw-nice"></i> Nice-to-haves</th><td>10%</td><td>Bonus skills found ÷ bonus skills listed</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Two rules keep it honest. If a measure doesn't apply (say the job lists no nice-to-haves), it drops out and the other weights are scaled up, rather than handing everyone a free 0 or 100. If years of experience can't be found, that measure is set to a neutral 50% and the candidate is flagged for a manual check.</p>
+        <p>Scores of 75 and above are labelled <strong>Strong match</strong>, 55 to 74 <strong>Potential match</strong>, and below 55 <strong>Weak match</strong>. On the ranking screen, “Adjust what matters” changes the weights and re-ranks instantly.</p>
+      </section>
+
+      <section id="example">
+        <h2>A worked example</h2>
+        <p>Two sample candidates screened for the sample <em>Backend Engineer (Python / FastAPI)</em> job, which lists 12 required skills, 5 nice-to-haves and a 3-year minimum.</p>
+        <div class="compare">
+          <figure class="sheet">
+            <figcaption><span class="rank">1</span> Aarav Sharma <b>80.2</b></figcaption>
+            <table class="calc">
+              <tr><td><i class="sw sw-required"></i>Must-have</td><td>12 of 12, all used = 100%</td><td>× 35 =</td><td>35.0</td></tr>
+              <tr><td><i class="sw sw-relevance"></i>Relevant work</td><td>82% and 29% → 56%</td><td>× 20 =</td><td>11.1</td></tr>
+              <tr><td><i class="sw sw-semantic"></i>Similarity</td><td>71%</td><td>× 15 =</td><td>10.7</td></tr>
+              <tr><td><i class="sw sw-experience"></i>Experience</td><td>8.6 yrs vs 3 = 100%</td><td>× 10 =</td><td>10.0</td></tr>
+              <tr><td><i class="sw sw-ats"></i>ATS</td><td>94 / 100</td><td>× 10 =</td><td>9.4</td></tr>
+              <tr><td><i class="sw sw-nice"></i>Nice-to-have</td><td>2 of 5 = 40%</td><td>× 10 =</td><td>4.0</td></tr>
+            </table>
+            <p class="marks"><span class="hl">FastAPI</span> <span class="hl">PostgreSQL</span> <span class="hl">Redis</span> <span class="hl">System Design</span> <span class="hl hl-nice">Kafka</span></p>
+          </figure>
+          <figure class="sheet">
+            <figcaption><span class="rank">2</span> Ishita Banerjee <b>59.7</b></figcaption>
+            <table class="calc">
+              <tr><td><i class="sw sw-required"></i>Must-have</td><td>9 used, 2 listed, 1 missing = 85%</td><td>× 35 =</td><td>29.8</td></tr>
+              <tr><td><i class="sw sw-relevance"></i>Relevant work</td><td>44% and 1% → 23%</td><td>× 20 =</td><td>4.5</td></tr>
+              <tr><td><i class="sw sw-semantic"></i>Similarity</td><td>46%</td><td>× 15 =</td><td>6.9</td></tr>
+              <tr><td><i class="sw sw-experience"></i>Experience</td><td>5.5 yrs vs 3 = 100%</td><td>× 10 =</td><td>10.0</td></tr>
+              <tr><td><i class="sw sw-ats"></i>ATS</td><td>86 / 100</td><td>× 10 =</td><td>8.6</td></tr>
+              <tr><td><i class="sw sw-nice"></i>Nice-to-have</td><td>0 of 5 = 0%</td><td>× 10 =</td><td>0.0</td></tr>
+            </table>
+            <p class="marks"><span class="hl">Django</span> <span class="hl">PostgreSQL</span> <span class="hl">Redis</span> <span class="hl hl-listed">Python</span> <span class="miss">System Design</span></p>
+          </figure>
+        </div>
+        <p>Both clear the experience bar. Aarav pulls ahead because every required skill shows up in his actual work, his current role reads almost like the job description (82% relevant), and he has two bonus skills. Ishita's resume is well written (ATS 86), but Python and REST APIs are only listed rather than shown in her bullets, her earlier role is unrelated to the job, and system design is missing. Each of those becomes a question in her suggested interview questions.</p>
+      </section>
+
+      <section id="safety">
+        <h2>Edge cases and errors</h2>
+        <p>One bad file never stops the batch. Problem files are listed under “not scored” with the reason and a fix, and everything else still ranks.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th scope="col">Situation</th><th scope="col">What you see</th></tr></thead>
+            <tbody>
+              <tr><td>Scanned or image-only PDF</td><td>“Almost no readable text found”, with a request for a text-based copy</td></tr>
+              <tr><td>Wrong file type, old .doc, or a file renamed to .pdf</td><td>The real problem is named, e.g. “File is named .pdf but is not a PDF”</td></tr>
+              <tr><td>Empty, over 5 MB, password-protected or damaged</td><td>A specific message for each case</td></tr>
+              <tr><td>The same resume uploaded twice</td><td>Second copy skipped and marked as a duplicate</td></tr>
+              <tr><td>More than 30 files</td><td>Asked to screen in smaller batches</td></tr>
+              <tr><td>Job description with no recognisable skills</td><td>A warning, and ranking falls back to similarity and experience</td></tr>
+              <tr><td>No dates on a resume</td><td>Neutral experience score plus a flag to check manually</td></tr>
+              <tr><td>Connection drops or the server is slow</td><td>A clear message; your previous results stay on screen</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="fairness">
+        <h2>Fairness, privacy and limits</h2>
+        <h3>Blind screening</h3>
+        <p>Turn on blind screening and names, email addresses, phone numbers and profile links are removed <em>before</em> scoring and display. Candidates appear as “Candidate 1”, “Candidate 2” and so on, which reduces the chance of bias based on name, gender or background.</p>
+        <h3>Where your data goes</h3>
+        <p>Files are processed in memory on the app's server. The original files aren't kept. Only the extracted results are saved (scores, skills, role titles and dates, and short excerpts from bullet points) in a local SQLite database, so you can reopen past screenings. You can delete a screening at any time. No resume content is sent to any outside AI service.</p>
+        <h3>Known limits</h3>
+        <ul>
+          <li>A skill written in a way the dictionary doesn't know (an unusual synonym) won't be credited. Add it to the requirements and it will be matched as typed.</li>
+          <li>Text similarity rewards resumes that use the job's vocabulary, which can favour candidates who tailor their wording.</li>
+          <li>Experience comes from dates. Gaps, freelancing or unusual date formats can make it less accurate.</li>
+          <li>Names are guessed from the top of the resume and can occasionally be wrong; the file name is always shown.</li>
+        </ul>
+        <p class="callout">TalentLens supports a recruiter's judgement; it doesn't replace it. It never rejects anyone on its own: shortlisting and rejecting are always a person's decision.</p>
+      </section>
+
+      <section id="stack">
+        <h2>Tech stack</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th scope="col">Layer</th><th scope="col">Technology</th><th scope="col">Role</th></tr></thead>
+            <tbody>
+              <tr><td>Backend API</td><td>FastAPI, Uvicorn, Pydantic</td><td>Endpoints, validation, error handling, auto-generated API docs</td></tr>
+              <tr><td>Machine learning</td><td>scikit-learn (TfidfVectorizer, cosine similarity)</td><td>Text similarity between job and resume</td></tr>
+              <tr><td>Text extraction</td><td>pypdf, python-docx</td><td>Reading PDF and Word files</td></tr>
+              <tr><td>Rules and parsing</td><td>Python regular expressions, custom skill dictionary</td><td>Skills, experience, education, masking personal details</td></tr>
+              <tr><td>Storage</td><td>SQLite</td><td>Saved screenings and shortlist decisions</td></tr>
+              <tr><td>Frontend</td><td>HTML, CSS, vanilla JavaScript</td><td>No framework or build step; fast to load</td></tr>
+              <tr><td>Charts</td><td>Chart.js (bundled), plus HTML heatmap and timeline</td><td>Fit radar, score composition, fit vs ATS, talent gaps; each with a table view</td></tr>
+              <tr><td>Resume reading and ATS</td><td>Section, role and project parser; ATS checker</td><td>Evidence of skills, career signals, writing quality, ATS score with fixes</td></tr>
+              <tr><td>Deployment</td><td>Docker, Render (free tier)</td><td>One container, one public URL</td></tr>
+              <tr><td>Quality</td><td>pytest</td><td>Unit and API tests for parsing, scoring and error cases</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="faq">
+        <h2>Questions</h2>
+        <details><summary>Why did a strong candidate get a low score?</summary><p>Open “Show score breakdown” on their row. The most common causes are a required skill written in an unusual way, or a resume with no dates so experience couldn't be read. Add the skill to the requirements, or lower the experience weight, and the ranking updates.</p></details>
+        <details><summary>What's the difference between the fit score and the ATS score?</summary><p>The fit score answers “is this the right person for this job?”. The ATS score answers “would this resume survive an applicant tracking system?”. A great candidate can have a poorly formatted resume, which is why the two are shown separately and plotted against each other in Analytics.</p></details>
+        <details><summary>Why does “listed only” lower the score?</summary><p>Listing a skill isn't evidence of using it. The skill still earns 60% credit, and the candidate's profile suggests an interview question asking for a concrete example.</p></details>
+        <details><summary>Can it read scanned resumes?</summary><p>Not yet. Scanned PDFs are images, and TalentLens doesn't include OCR. It tells you which files are scanned so you can ask for a text-based copy.</p></details>
+        <details><summary>Are my resumes stored?</summary><p>The original files aren't kept. Extracted results are saved so you can reopen a screening, and the Delete button removes them.</p></details>
+        <details><summary>Does it add any resumes by itself?</summary><p>No. Only files you upload are screened. Sample resumes are available as a download if you want something to test with, but they're only used if you add them yourself.</p></details>
+        <details><summary>Can I change what matters most?</summary><p>Yes. Edit the must-have and nice-to-have lists before ranking, and use “Adjust what matters” afterwards to change the weights. The list re-ranks instantly.</p></details>
+        <details><summary>Can other software use it?</summary><p>Yes. Everything the screen does is available through a REST API, documented at <a href="/docs">/docs</a>.</p></details>
+      </section>
+
+      <div class="cta">
+        <h2>Ready to try it?</h2>
+        <p>Paste a job description, add your resumes and see the ranking in seconds.</p>
+        <a class="btn btn-primary" href="/">Screen resumes</a>
+      </div>
+    </article>
+  </div>
+  <script>
+    // Highlight the section being read in the table of contents.
+    (() => {
+      const links = new Map([...document.querySelectorAll(".toc a")].map((a) => [a.getAttribute("href").slice(1), a]));
+      if (!("IntersectionObserver" in window)) return;
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach((e) => {
+          if (!e.isIntersecting) return;
+          links.forEach((a) => a.classList.remove("is-active"));
+          links.get(e.target.id)?.classList.add("is-active");
+        });
+      }, { rootMargin: "-20% 0px -70% 0px" });
+      document.querySelectorAll(".prose section[id]").forEach((s) => io.observe(s));
+    })();
+  </script>
+</body>
+</html>

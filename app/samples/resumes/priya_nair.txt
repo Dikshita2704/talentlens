@@ -1,0 +1,21 @@
+Priya Nair
+Pune · priya.nair@example.com · +91 90110 44556
+
+Data Analyst who turns messy operational data into decisions. 3 years of experience in analytics.
+
+WORK
+Data Analyst, Homeserve India — Aug 2022 – Present
+- Own the CX dashboard in Tableau used in weekly business reviews by 30 managers
+- Write SQL on BigQuery to size call drivers; found a 14% repeat-call pocket
+- Designed and analysed A/B tests on IVR flows; presented findings to stakeholders
+- Automated 6 Excel reports with Python and Pandas, saving 10 hours a week
+
+Junior Analyst, RetailEdge — Jan 2021 – Jul 2022
+- Pivot tables and VLOOKUP-heavy Excel models for regional sales
+- Built Power BI reports; basic statistics and regression analysis
+
+SKILLS
+SQL, BigQuery, Python, Pandas, Excel, Tableau, Power BI, statistics, A/B testing, Google Analytics, communication skills
+
+EDUCATION
+B.Sc Statistics, Fergusson College, 2017 – 2020

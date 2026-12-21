@@ -1,0 +1,19 @@
+Meera Joshi
+Nagpur | meera.joshi@example.com
+
+Recent Computer Science graduate looking for a backend role.
+
+INTERNSHIP
+Backend Intern, StartupForge — Jan 2025 – Jun 2025
+- Built Flask REST APIs with SQL (MySQL) for an internal inventory tool
+- Wrote pytest unit tests; used Git and GitHub daily
+
+PROJECTS
+- Campus Eats: FastAPI + PostgreSQL food ordering app, deployed with Docker
+- Resume parser in Python using regex and scikit-learn
+
+SKILLS
+Python, Flask, FastAPI, SQL, MySQL, PostgreSQL, Docker, Git, HTML, CSS
+
+EDUCATION
+B.Tech Computer Science, RCOEM Nagpur, 2021 – 2025, CGPA 8.6

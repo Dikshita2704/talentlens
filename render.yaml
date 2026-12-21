@@ -1,0 +1,15 @@
+# Render Blueprint: New > Blueprint > pick this repo. Free plan, Docker runtime.
+services:
+  - type: web
+    name: talentlens
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: MAX_FILES
+        value: "30"
+      - key: MAX_FILE_MB
+        value: "5"
+      - key: RATE_LIMIT_PER_MIN
+        value: "20"

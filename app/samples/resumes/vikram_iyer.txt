@@ -1,0 +1,19 @@
+Vikram Iyer
+Chennai | vikram.iyer@example.com | +91 94440 77889
+
+Backend engineer, 8 years of experience in the Java ecosystem.
+
+EXPERIENCE
+Lead Engineer, PayNest — Feb 2020 – Present
+- Architected Spring Boot microservices handling 3k TPS for UPI payments
+- Kafka event streaming, Redis, MySQL; deployed on AWS with Terraform
+- Led a team of 7; owned system design and high availability reviews
+
+Software Engineer, Telecore — Jul 2016 – Jan 2020
+- Java REST APIs, JUnit, Jenkins CI/CD, Linux
+
+SKILLS
+Java, Spring Boot, Microservices, Kafka, Redis, MySQL, AWS, Terraform, Docker, Jenkins, Git, Python (scripting)
+
+EDUCATION
+B.E. Electronics, Anna University, 2012 – 2016

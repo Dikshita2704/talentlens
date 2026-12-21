@@ -1,0 +1,21 @@
+Ananya Gupta
+Gurugram | ananya.gupta@example.com
+
+Associate Product Manager with 2 years of experience in B2B SaaS.
+
+EXPERIENCE
+Associate Product Manager, ServiceHub — Jun 2023 – Present
+- Wrote 15+ PRDs for the technician scheduling module; maintained the product roadmap
+- Ran 30 user interviews and usability testing sessions with field coordinators
+- Worked in Agile sprints with 2 engineering squads; managed backlog in Jira
+- Defined activation metrics in Mixpanel; pulled data with SQL
+- Cross-functional stakeholder management across ops, sales and support
+
+Product Intern, EduBloom — Jan 2023 – May 2023
+- Figma wireframes for onboarding; experimentation with A/B tests on signup
+
+SKILLS
+Product management, PRD writing, user research, Jira, Agile, SQL, Mixpanel, Figma, written communication
+
+EDUCATION
+B.Tech Computer Science, NMIMS, 2019 – 2023

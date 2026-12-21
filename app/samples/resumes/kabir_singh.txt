@@ -1,0 +1,19 @@
+Kabir Singh
+Noida | kabir.singh@example.com | +91 98100 33445
+
+DevOps / Platform engineer, 5 years of experience.
+
+EXPERIENCE
+Platform Engineer, CloudNine Retail — May 2021 – Present
+- Run 120 services on Kubernetes (GKE and EKS) with Terraform-managed infrastructure
+- Built GitHub Actions and GitLab CI pipelines; cut deploy time from 40 to 8 minutes
+- Python and Bash automation for incident response; Linux hardening
+
+Systems Engineer, NetOps India — Jun 2019 – Apr 2021
+- AWS EC2, S3 and IAM administration; Docker adoption
+
+SKILLS
+Kubernetes, Docker, Terraform, AWS, GCP, CI/CD, Linux, Bash, Python, Git, Redis, PostgreSQL (ops)
+
+EDUCATION
+B.Tech Information Technology, Amity University, 2015 – 2019

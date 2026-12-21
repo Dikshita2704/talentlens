@@ -1,0 +1,20 @@
+Backend Engineer (Python / FastAPI)
+We are a B2B SaaS company processing 2M service requests a month. You will build and scale the APIs behind our field-service platform.
+
+What you'll do
+- Design and ship REST APIs in Python with FastAPI
+- Own PostgreSQL schemas, query performance and Redis caching
+- Containerize services with Docker and deploy on AWS
+- Write unit tests with pytest and keep CI/CD green
+
+Requirements
+- 3+ years of backend development experience
+- Strong Python, SQL and PostgreSQL
+- Experience with FastAPI, Django or Flask
+- Docker and Git in day-to-day work
+- Comfortable with system design for scalable systems
+
+Nice to have
+- Kubernetes, Kafka or other event streaming
+- Exposure to LLMs or NLP features in production
+- Terraform

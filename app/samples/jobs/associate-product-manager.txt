@@ -1,0 +1,18 @@
+Associate Product Manager, Service Platform
+Own a slice of our CRM used by 400 service coordinators.
+
+What you'll do
+- Write PRDs and keep the product roadmap current
+- Run user research with coordinators and engineers in the field
+- Work in Agile sprints with engineering, using Jira
+- Define success metrics and track them in Mixpanel and SQL
+
+Requirements
+- 1+ years in product management or a related role
+- Strong stakeholder management and written communication skills
+- Comfortable querying data with SQL
+
+Nice to have
+- Figma for quick mockups
+- Exposure to LLMs or AI features
+- A/B testing

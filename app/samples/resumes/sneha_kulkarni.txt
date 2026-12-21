@@ -1,0 +1,21 @@
+Sneha Kulkarni
+Hyderabad | sneha.k@example.com | linkedin.com/in/sneha-k-ml
+
+Machine Learning Engineer with 4 years of experience shipping NLP and LLM features to production.
+
+EXPERIENCE
+ML Engineer, SupportAI Labs — Apr 2022 – Present
+- Built a retrieval augmented generation (RAG) assistant over 80k support articles using a vector database; deflected 22% of tickets
+- Served models behind FastAPI on Docker and Kubernetes (EKS) with MLflow tracking
+- Fine-tuned transformer models in PyTorch for intent classification (F1 0.91)
+- Wrote PostgreSQL queries and SQL feature pipelines
+
+Data Scientist, Analytix — Jul 2020 – Mar 2022
+- Churn models with scikit-learn, Pandas and NumPy
+- A/B testing analysis and statistics for product teams
+
+SKILLS
+Python, PyTorch, scikit-learn, NLP, LLMs, prompt engineering, RAG, FastAPI, Docker, Kubernetes, SQL, PostgreSQL, Git, AWS
+
+EDUCATION
+M.Tech Artificial Intelligence, IIIT Hyderabad, 2018 – 2020

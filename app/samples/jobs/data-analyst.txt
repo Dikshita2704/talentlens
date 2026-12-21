@@ -1,0 +1,18 @@
+Data Analyst, Customer Experience
+Help our operations team understand why customers call us and what makes them happy.
+
+Responsibilities
+- Build dashboards in Tableau or Power BI for weekly business reviews
+- Write SQL against BigQuery to answer ad-hoc questions
+- Run A/B testing analysis and explain results to stakeholders
+- Automate recurring reports with Python and Pandas
+
+Requirements
+- 2+ years in an analytics role
+- Advanced SQL and Excel
+- Python with Pandas for data wrangling
+- Solid statistics and clear communication skills
+
+Preferred
+- dbt or Airflow experience
+- Google Analytics or Mixpanel

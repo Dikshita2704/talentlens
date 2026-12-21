@@ -1,0 +1,19 @@
+Rohan Mehta
+Mumbai | rohan.mehta@example.com
+
+Full-stack developer focused on JavaScript.
+
+EXPERIENCE
+Frontend Developer, PixelKart — Jun 2023 – Present
+- Built React and Next.js storefront pages, improved Lighthouse score from 61 to 93
+- Wrote Node.js (Express.js) APIs backed by MongoDB
+- Tailwind CSS design system; Jest unit tests
+
+Intern, WebCraft Studio — Jan 2023 – May 2023
+- HTML, CSS and JavaScript landing pages
+
+SKILLS
+JavaScript, TypeScript, React, Next.js, Node.js, MongoDB, HTML, CSS, Git, Jest
+
+EDUCATION
+B.E. Information Technology, Mumbai University, 2019 – 2023
